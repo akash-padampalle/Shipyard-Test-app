@@ -26,3 +26,38 @@ jobs:
             -scheme "Shipyard Test app" \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
             -only-testing:"Shipyard Test appTests"
+  archive:
+    needs: unit-tests
+    if: github.event_name == 'push'
+    runs-on: xcode-27
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      BUILD_OFFSET: 5              # highest 1.0 build in TestFlight
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Pick the build number
+        run: echo "BUILD_NUMBER=$((GITHUB_RUN_NUMBER + BUILD_OFFSET))" >> "$GITHUB_ENV"
+
+      - name: Archive, unsigned
+        run: |
+          xcodebuild archive \
+            -scheme "Shipyard Test app" \
+            -destination 'generic/platform=iOS' \
+            -archivePath "build/Shipyard-$BUILD_NUMBER.xcarchive" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Show version and build number
+        run: |
+          plutil -extract ApplicationProperties.CFBundleShortVersionString raw "build/Shipyard-$BUILD_NUMBER.xcarchive/Info.plist"
+          plutil -extract ApplicationProperties.CFBundleVersion raw "build/Shipyard-$BUILD_NUMBER.xcarchive/Info.plist"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Shipyard-${{ env.BUILD_NUMBER }}
+          path: build/Shipyard-${{ env.BUILD_NUMBER }}.xcarchive
+          if-no-files-found: error
+          retention-days: 7
+    
