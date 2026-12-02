@@ -11,6 +11,6 @@ import Testing
 @MainActor
 struct Shipyard_Test_appTests {
     @Test func greetsByName() {
-        #expect(greeting(for: "Akash") == "Hello, Akash!")
+        #expect(greeting(for: "Akash") == "Hi, Akash!")
     }
 }
