@@ -1,12 +1,12 @@
 name: Tests
 
 on:
-  pull_request:              # every pull request, each time it changes
+  pull_request:
   push:
-    branches: [main]         # and main, after a merge
+    branches: [main]
 
 permissions:
-  contents: read             # this job only reads the repo
+  contents: read
 
 jobs:
   unit-tests:
@@ -26,6 +26,7 @@ jobs:
             -scheme "Shipyard Test app" \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=27.2' \
             -only-testing:"Shipyard Test appTests"
+
   archive:
     needs: unit-tests
     if: github.event_name == 'push'
@@ -60,4 +61,3 @@ jobs:
           path: build/Shipyard-${{ env.BUILD_NUMBER }}.xcarchive
           if-no-files-found: error
           retention-days: 7
-    
