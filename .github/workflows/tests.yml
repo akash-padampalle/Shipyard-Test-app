@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   unit-tests:
     runs-on: xcode-27
@@ -30,6 +34,7 @@ jobs:
   archive:
     needs: unit-tests
     if: github.event_name == 'push'
+    environment: testflight
     runs-on: xcode-27
     timeout-minutes: 20
     env:
